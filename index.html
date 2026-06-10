@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HealthBI — Behavioral Intelligence for Frontline Health Work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #faf8f4;
+  --paper2: #f2ede4;
+  --ink: #0f0e09;
+  --ink2: #3a3730;
+  --ink3: #7a766a;
+  --ink4: #b8b2a6;
+  --rule: #e0dbd2;
+  --rule2: #c8c2b6;
+  --orange: #c8552f;
+  --orange-tint: #fdf2ee;
+  --green: #1f6b5e;
+  --green-tint: #ecf5f2;
+  --green-mid: #2e7d6b;
+  --navy: #3f5b7a;
+  --navy-tint: #eef1f6;
+  --violet: #6b4a8f;
+  --violet-tint: #f4f0fa;
+  --amber: #8a6000;
+  --amber-tint: #fdf8ec;
+  --red: #b02d1e;
+  --serif: 'Playfair Display', Georgia, serif;
+  --mono: 'JetBrains Mono', 'Courier New', monospace;
+  --sans: 'Inter', system-ui, sans-serif;
+  --r: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--sans); background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+
+/* LOAD */
+.loader { position:fixed; inset:0; background:var(--paper); z-index:9999; display:flex; align-items:center; justify-content:center; animation: fadeOut 0.4s ease 0.9s forwards; }
+.loader-text { font-family:var(--serif); font-size:20px; color:var(--ink2); }
+.loader-text em { font-style:italic; color:var(--ink3); }
+@keyframes fadeOut { to { opacity:0; pointer-events:none; } }
+
+/* MASTHEAD */
+.masthead { border-bottom:2px solid var(--ink); padding:16px 48px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; background:var(--paper); z-index:100; }
+.brand { display:flex; align-items:center; gap:10px; }
+.brand-wordmark { font-family:var(--serif); font-size:22px; font-weight:700; letter-spacing:-0.3px; }
+.brand-divider { width:1px; height:18px; background:var(--rule2); }
+.brand-sub { font-family:var(--mono); font-size:9px; color:var(--ink3); letter-spacing:0.8px; text-transform:uppercase; }
+.nav-pills { display:flex; border:1px solid var(--rule2); border-radius:4px; overflow:hidden; }
+.nav-pill { font-family:var(--mono); font-size:10px; letter-spacing:0.4px; text-transform:uppercase; padding:7px 16px; background:none; border:none; border-right:1px solid var(--rule2); cursor:pointer; color:var(--ink3); transition:all .15s; }
+.nav-pill:last-child { border-right:none; }
+.nav-pill:hover { background:var(--paper2); color:var(--ink); }
+.nav-pill.active { background:var(--ink); color:var(--paper); }
+.masthead-tag { font-family:var(--mono); font-size:9px; color:var(--ink3); letter-spacing:0.5px; }
+
+/* VIEWS */
+.view { display:none; }
+.view.active { display:block; }
+
+/* HERO */
+.hero { padding:56px 48px 48px; border-bottom:1px solid var(--rule); display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; max-width:1280px; margin:0 auto; }
+.eyebrow { font-family:var(--mono); font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--ink3); margin-bottom:16px; }
+.hero-hl { font-family:var(--serif); font-size:44px; font-weight:400; line-height:1.15; letter-spacing:-1px; margin-bottom:20px; }
+.hero-hl em { font-style:italic; }
+.hero-body { font-size:15px; line-height:1.7; color:var(--ink2); margin-bottom:32px; max-width:480px; }
+.hero-ctas { display:flex; gap:12px; }
+.btn-primary { font-family:var(--mono); font-size:11px; letter-spacing:0.4px; text-transform:uppercase; padding:11px 22px; background:var(--ink); color:var(--paper); border:none; border-radius:3px; cursor:pointer; transition:opacity .15s; }
+.btn-primary:hover { opacity:0.85; }
+.btn-secondary { font-family:var(--mono); font-size:11px; letter-spacing:0.4px; text-transform:uppercase; padding:11px 22px; background:none; color:var(--ink); border:1px solid var(--rule2); border-radius:3px; cursor:pointer; transition:all .15s; }
+.btn-secondary:hover { background:var(--paper2); }
+.demo-bar { margin-top:22px; padding-top:18px; border-top:1px solid var(--rule); display:flex; align-items:center; flex-wrap:wrap; gap:14px; }
+.demo-bar-label { font-family:var(--mono); font-size:10px; letter-spacing:0.5px; text-transform:uppercase; color:var(--ink3); }
+.demo-link { font-family:var(--mono); font-size:11px; letter-spacing:0.3px; padding:9px 16px; border-radius:3px; background:var(--orange); color:#fff; text-decoration:none; transition:opacity .15s; }
+.demo-link:hover { opacity:0.85; }
+.demo-link.alt { background:var(--ink); }
+
+/* Hero mock phone */
+.hero-right { display:flex; justify-content:center; }
+.phone-shell { width:248px; background:#fff; border-radius:28px; border:6px solid var(--ink); box-shadow:4px 4px 0 var(--ink); overflow:hidden; position:relative; }
+.phone-notch { height:24px; background:var(--ink); display:flex; align-items:center; justify-content:center; }
+.phone-notch-inner { width:60px; height:10px; background:#222; border-radius:5px; }
+.wa-shell { background:#075E54; padding:10px 12px 8px; display:flex; align-items:center; gap:8px; }
+.wa-av { width:30px; height:30px; border-radius:50%; background:#cfd8d6; display:flex; align-items:center; justify-content:center; font-size:14px; }
+.wa-who b { color:#fff; font-size:12px; display:block; line-height:1.2; }
+.wa-who span { color:#a6e3c6; font-size:9px; }
+.wa-chat { background:#E5DDD5; padding:12px 12px 16px; min-height:300px; }
+.wa-sys { background:#fff4c8; color:#54616b; font-size:8.5px; text-align:center; padding:4px 8px; border-radius:6px; width:max-content; max-width:90%; margin:0 auto 10px; }
+.wa-bub { background:#fff; border-radius:8px; border-top-left-radius:2px; padding:7px 9px; font-size:11px; line-height:1.4; margin-bottom:8px; box-shadow:0 1px 1px rgba(0,0,0,.12); }
+.wa-bub b { font-weight:700; }
+.wa-opts { background:#16242e; border-radius:8px; padding:8px 10px; }
+.wa-opt { color:#e3edf1; font-size:10.5px; font-weight:600; padding:6px 0; border-top:1px solid #2a3b45; display:flex; gap:7px; }
+.wa-opt:first-child { border-top:none; }
+.wa-opt .n { color:var(--orange); font-weight:700; }
+
+/* WHAT BAR */
+.what-bar { display:grid; grid-template-columns:repeat(3,1fr); border-bottom:1px solid var(--rule); }
+.what-cell { padding:28px 36px; border-right:1px solid var(--rule); }
+.what-cell:last-child { border-right:none; }
+.what-num { font-family:var(--mono); font-size:34px; font-weight:600; letter-spacing:-1.5px; margin-bottom:4px; }
+.what-label { font-family:var(--mono); font-size:10px; letter-spacing:0.5px; text-transform:uppercase; color:var(--ink3); margin-bottom:10px; }
+.what-desc { font-size:13px; color:var(--ink2); line-height:1.6; }
+.what-desc sup { font-size:9px; color:var(--ink3); }
+
+/* SECTION HEADER */
+.sec-head { padding:28px 48px 20px; border-bottom:1px solid var(--rule); display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.sec-title { font-family:var(--serif); font-size:20px; font-weight:500; letter-spacing:-0.2px; }
+.sec-hint { font-family:var(--mono); font-size:10px; color:var(--ink3); }
+
+/* DEMO FRAME */
+.demo-frame { display:grid; grid-template-columns:1fr 380px; min-height:640px; border-bottom:1px solid var(--rule); }
+.demo-annotation { padding:40px 48px; border-right:1px solid var(--rule); }
+.demo-screen-wrap { padding:40px 32px; display:flex; justify-content:center; background:var(--paper2); }
+
+/* ANNOTATION */
+.step-trail { display:flex; gap:0; margin-bottom:28px; flex-wrap:wrap; }
+.step-node { font-family:var(--mono); font-size:9px; letter-spacing:0.5px; text-transform:uppercase; padding:5px 10px; background:var(--paper2); border:1px solid var(--rule2); cursor:pointer; color:var(--ink3); transition:all .15s; }
+.step-node:first-child { border-radius:3px 0 0 3px; }
+.step-node:last-child { border-radius:0 3px 3px 0; }
+.step-node + .step-node { border-left:none; }
+.step-node.active { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.anno-step-label { font-family:var(--mono); font-size:10px; color:var(--ink3); letter-spacing:0.5px; text-transform:uppercase; margin-bottom:10px; }
+.anno-title { font-family:var(--serif); font-size:26px; font-weight:500; letter-spacing:-0.3px; line-height:1.25; margin-bottom:14px; }
+.anno-body { font-size:14px; line-height:1.7; color:var(--ink2); margin-bottom:20px; }
+.insight-block { background:var(--orange-tint); border-left:2px solid var(--orange); padding:14px 16px; border-radius:0 4px 4px 0; margin-bottom:14px; }
+.insight-label { font-family:var(--mono); font-size:9px; letter-spacing:0.6px; text-transform:uppercase; color:var(--orange); margin-bottom:5px; }
+.insight-text { font-size:13px; color:var(--ink2); line-height:1.65; }
+.tactic-block { background:var(--navy-tint); border-left:2px solid var(--navy); padding:14px 16px; border-radius:0 4px 4px 0; }
+.tactic-label { font-family:var(--mono); font-size:9px; letter-spacing:0.6px; text-transform:uppercase; color:var(--navy); margin-bottom:5px; }
+.tactic-text { font-size:13px; color:var(--ink2); line-height:1.65; }
+.gov-block { background:var(--violet-tint); border-left:2px solid var(--violet); padding:14px 16px; border-radius:0 4px 4px 0; margin-top:14px; }
+.gov-label { font-family:var(--mono); font-size:9px; letter-spacing:0.6px; text-transform:uppercase; color:var(--violet); margin-bottom:5px; }
+.gov-text { font-size:13px; color:var(--ink2); line-height:1.65; }
+.anno-nav { display:flex; gap:10px; margin-top:24px; flex-wrap:wrap; }
+
+/* PHONE MOCKUP */
+.phone { width:266px; background:#fff; border-radius:32px; border:5px solid #1a1a1a; box-shadow:6px 6px 0 var(--ink2); overflow:hidden; flex-shrink:0; }
+.phone-bar { height:28px; background:#1a1a1a; display:flex; align-items:center; justify-content:space-between; padding:0 16px; }
+.phone-time { font-family:var(--mono); font-size:9px; color:#fff; font-weight:600; }
+.phone-icons { font-size:8px; color:#fff; letter-spacing:2px; }
+.phone-content { min-height:486px; overflow:hidden; }
+
+/* WhatsApp chat screen (worker) */
+.wa-head { background:#075E54; padding:9px 12px; display:flex; align-items:center; gap:8px; }
+.wa-head .av { width:30px; height:30px; border-radius:50%; background:#cfd8d6; display:flex; align-items:center; justify-content:center; font-size:14px; }
+.wa-head b { color:#fff; font-size:12px; display:flex; gap:4px; align-items:center; }
+.wa-head .vf { color:#a6e3c6; font-size:9px; }
+.wa-head span.on { color:#d6efe4; font-size:9px; display:block; }
+.wa-body { background:#E5DDD5; padding:11px 11px 14px; min-height:430px; }
+.wb { background:#fff; border-radius:8px; border-top-left-radius:2px; padding:7px 9px; font-size:11.5px; line-height:1.42; margin-bottom:7px; box-shadow:0 1px 1px rgba(0,0,0,.12); max-width:88%; }
+.wb.out { background:#DCF8C6; border-top-left-radius:8px; border-top-right-radius:2px; margin-left:auto; }
+.wb.wrong { background:#fdecea; border:1px solid #f2c2ba; }
+.wb.reward { background:#eaf7e2; border:1px solid #cfe9bd; }
+.wb.sig { background:#f3eefa; border:1px solid #d8c6ec; }
+.wb b { font-weight:700; }
+.wb .en { display:block; color:#8a857a; font-size:9.5px; font-style:italic; margin-top:3px; }
+.wa-sysline { background:#efe7f8; color:#54406b; font-size:9px; text-align:center; padding:4px 9px; border-radius:6px; width:max-content; max-width:92%; margin:8px auto; }
+.wa-tray { background:#16242e; border-radius:9px; padding:8px 10px; margin-top:9px; }
+.wa-tray .tl { font-family:var(--mono); font-size:8px; letter-spacing:0.4px; text-transform:uppercase; color:#7fd3be; margin-bottom:5px; }
+.wa-choice { color:#e3edf1; font-size:11px; font-weight:600; padding:7px 0; border-top:1px solid #2a3b45; display:flex; gap:7px; }
+.wa-choice:first-of-type { border-top:none; }
+.wa-choice .n { color:var(--orange); font-weight:700; min-width:13px; }
+.wa-choice small { display:block; color:#8aa0aa; font-weight:400; font-style:italic; font-size:9.5px; }
+
+/* Dashboard-in-phone (program) */
+.db-head { background:#fff; padding:11px 13px 9px; border-bottom:1px solid #f0f0f0; }
+.db-logo { font-family:var(--mono); font-size:10px; letter-spacing:1px; color:var(--green); font-weight:700; }
+.db-title { font-family:var(--serif); font-size:15px; font-weight:600; margin-top:4px; }
+.db-sub { font-size:9.5px; color:#888; }
+.db-body { padding:11px 13px; }
+.kpi-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:10px; }
+.kpi-mini { border:1px solid #eee; border-radius:7px; padding:8px 10px; }
+.kpi-mini .kv { font-family:var(--serif); font-size:20px; font-weight:600; color:var(--green); }
+.kpi-mini .kl { font-size:8.5px; color:#888; line-height:1.3; margin-top:1px; }
+.kpi-mini.warn .kv { color:var(--orange); }
+.fnl { display:flex; align-items:center; gap:4px; margin-bottom:10px; }
+.fnl .fs { flex:1; background:#f6f8f7; border:1px solid #eee; border-radius:6px; padding:6px 5px; text-align:center; }
+.fnl .fs .fv { font-family:var(--serif); font-size:15px; font-weight:600; color:var(--green); }
+.fnl .fs .fl { font-size:7px; color:#888; line-height:1.2; }
+.fnl .fs.hot { background:#fdf3ee; border-color:#e6b39f; }
+.fnl .fs.hot .fv { color:var(--orange); }
+.fnl .ar { color:#ccc; font-size:11px; }
+.wkrow { display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid #f3f3f3; }
+.wkrow .av { width:26px; height:26px; border-radius:50%; background:var(--green-tint); color:var(--green); font-size:9px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.wkrow .nm { flex:1; }
+.wkrow .nm b { font-size:11px; }
+.wkrow .nm span { display:block; font-size:9px; color:#888; }
+.wkrow .fid { font-family:var(--serif); font-size:15px; font-weight:600; color:var(--green); }
+.wkrow .fid.mid { color:#b07d2b; } .wkrow .fid.bad { color:var(--orange); }
+.wst { font-family:var(--mono); font-size:7.5px; font-weight:700; letter-spacing:0.3px; padding:3px 6px; border-radius:4px; white-space:nowrap; }
+.wst.ok { background:#e6f1ec; color:var(--green); } .wst.drift { background:#fbf3df; color:#8a6d1f; } .wst.risk { background:#fdecea; color:#a8492f; }
+.spark { display:flex; align-items:flex-end; gap:6px; height:54px; margin:8px 0; }
+.spark .bc { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; }
+.spark .b { width:100%; border-radius:3px 3px 0 0; background:#bcd6d2; }
+.spark .b.dn { background:#e6b39f; }
+.spark .bl { font-size:8px; color:#888; }
+.mtbl { width:100%; border-collapse:collapse; font-size:10px; }
+.mtbl th { font-size:8px; text-transform:uppercase; letter-spacing:0.4px; color:#999; text-align:left; padding:5px 6px; border-bottom:1px solid #eee; }
+.mtbl td { padding:6px; border-bottom:1px solid #f3f3f3; }
+.mtbl td.n { font-family:var(--serif); font-size:13px; font-weight:600; color:#555; }
+.mtbl td.n.w { color:var(--green); }
+.mtbl tr.crit td { background:#fdf8f5; }
+.db-note { font-size:9px; color:#888; line-height:1.5; background:#f9f9f9; border-radius:6px; padding:7px 9px; margin-top:9px; }
+.db-note b { color:var(--green); }
+
+/* WHY IT WORKS */
+.behaviors-grid { display:grid; grid-template-columns:1fr 1fr 1fr; border-bottom:1px solid var(--rule); }
+.behavior-col { padding:28px 32px; border-right:1px solid var(--rule); }
+.behavior-col:last-child { border-right:none; }
+.behavior-num { width:28px; height:28px; border-radius:50%; background:var(--orange); color:#fff; font-family:var(--mono); font-size:11px; font-weight:600; display:flex; align-items:center; justify-content:center; margin-bottom:12px; }
+.behavior-title { font-family:var(--serif); font-size:16px; font-weight:500; margin-bottom:6px; }
+.behavior-quote { font-family:var(--serif); font-style:italic; font-size:14px; color:var(--ink2); line-height:1.6; margin-bottom:12px; border-left:2px solid var(--rule2); padding-left:12px; }
+.behavior-label { font-family:var(--mono); font-size:9px; letter-spacing:0.6px; text-transform:uppercase; color:var(--ink3); margin-bottom:4px; }
+.behavior-desc { font-size:12px; color:var(--ink2); line-height:1.6; }
+.principles-grid { display:grid; grid-template-columns:repeat(3,1fr); border-bottom:1px solid var(--rule); }
+.principle-cell { padding:28px 32px; border-right:1px solid var(--rule); border-bottom:1px solid var(--rule); }
+.principle-cell:nth-child(3n) { border-right:none; }
+.principle-num { font-family:var(--mono); font-size:11px; font-weight:600; color:var(--orange); margin-bottom:10px; }
+.principle-title { font-family:var(--serif); font-size:17px; font-weight:500; margin-bottom:8px; line-height:1.3; }
+.principle-body { font-size:13px; color:var(--ink2); line-height:1.65; }
+
+/* CONTEXT / FUNNEL */
+.context-sec { padding:40px 48px; border-bottom:1px solid var(--rule); }
+.funnel-visual { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1px; background:var(--rule); margin-top:24px; border:1px solid var(--rule); border-radius:6px; overflow:hidden; }
+.funnel-step { padding:20px 22px; background:var(--paper); }
+.funnel-step-tag { font-family:var(--mono); font-size:9px; letter-spacing:0.5px; text-transform:uppercase; margin-bottom:6px; }
+.funnel-step-title { font-size:14px; font-weight:600; margin-bottom:6px; }
+.funnel-step-body { font-size:12px; color:var(--ink2); line-height:1.6; margin-bottom:8px; }
+.funnel-risk { font-family:var(--mono); font-size:10px; color:var(--red); }
+.funnel-solve { font-family:var(--mono); font-size:10px; color:var(--green); font-weight:600; }
+.argument { padding:34px 48px; border-bottom:1px solid var(--rule); background:var(--paper2); }
+.argument-label { font-family:var(--mono); font-size:10px; letter-spacing:0.8px; text-transform:uppercase; color:var(--ink3); margin-bottom:12px; }
+.argument-text { font-family:var(--serif); font-size:22px; font-weight:400; line-height:1.45; max-width:980px; }
+.argument-text b { font-weight:700; }
+.argument-text em { font-style:italic; }
+
+/* FOOTER */
+footer { border-top:2px solid var(--ink); padding:18px 48px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.footer-brand { font-family:var(--serif); font-size:15px; font-weight:500; }
+.footer-meta { font-family:var(--mono); font-size:10px; color:var(--ink3); }
+.footer-demo { font-family:var(--mono); font-size:10px; color:var(--amber); border:1px solid currentColor; padding:3px 8px; border-radius:2px; }
+
+@media (max-width:900px) {
+  .masthead { padding:12px 20px; flex-wrap:wrap; gap:10px; }
+  .brand-sub { display:none; }
+  .hero { grid-template-columns:1fr; padding:32px 24px; }
+  .hero-right { display:none; }
+  .hero-hl { font-size:32px; }
+  .what-bar { grid-template-columns:1fr; }
+  .what-cell { border-right:none; border-bottom:1px solid var(--rule); }
+  .demo-frame { grid-template-columns:1fr; }
+  .demo-annotation { border-right:none; padding:28px 24px; }
+  .demo-screen-wrap { padding:24px; }
+  .principles-grid, .behaviors-grid, .funnel-visual { grid-template-columns:1fr; }
+  .principle-cell, .behavior-col, .funnel-step { border-right:none; border-bottom:1px solid var(--rule); }
+  .sec-head, .context-sec, .argument { padding:20px 24px; }
+  .argument-text { font-size:18px; }
+  footer { flex-direction:column; gap:8px; text-align:center; }
+  .nav-pills { order:3; width:100%; }
+  .nav-pill { flex:1; }
+  .masthead-tag { display:none; }
+}
+</style>
+</head>
+<body>
+
+<div class="loader"><div class="loader-text">HealthBI — <em>behavioral intelligence for frontline health work</em></div></div>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <div class="brand">
+    <div class="brand-wordmark">healthbi</div>
+    <div class="brand-divider"></div>
+    <div class="brand-sub">Nate Ventures · Burgeon Strategy · Behavioral Decision Infrastructure</div>
+  </div>
+  <nav class="nav-pills">
+    <button class="nav-pill active" onclick="showView('overview',this)">Overview</button>
+    <button class="nav-pill" onclick="showView('worker',this)">Health Worker</button>
+    <button class="nav-pill" onclick="showView('program',this)">Program</button>
+    <button class="nav-pill" onclick="showView('why',this)">Why It Works</button>
+  </nav>
+  <div class="masthead-tag">Frontline health workforce · for discussion</div>
+</header>
+
+
+<!-- ══════════════ OVERVIEW ══════════════ -->
+<div class="view active" id="view-overview">
+
+  <div class="hero">
+    <div class="hero-left">
+      <div class="eyebrow">Nate Ventures · Behavioral Decision Infrastructure for Health Systems</div>
+      <h1 class="hero-hl">Measure what frontline<br>health workers actually do.<br><em>Not just what they complete.</em></h1>
+      <p class="hero-body">Health programs invest heavily in community health workers and the training behind them — yet have almost no systematic way to know whether workers are practising safely, or which materials produce safe field behavior. HealthBI is the behavioral intelligence layer that closes that gap.</p>
+      <div class="hero-ctas">
+        <button class="btn-primary" onclick="showView('worker', document.querySelectorAll('.nav-pill')[1])">Health-worker flow →</button>
+        <button class="btn-secondary" onclick="showView('program', document.querySelectorAll('.nav-pill')[2])">Program flow →</button>
+      </div>
+      <div class="demo-bar">
+        <span class="demo-bar-label">▶ Try the live demos</span>
+        <a class="demo-link" href="https://ngill-blip.github.io/healthbi-demo/#worker" target="_blank" rel="noopener">CHW practice app ↗</a>
+        <a class="demo-link alt" href="https://ngill-blip.github.io/healthbi-demo/#dash" target="_blank" rel="noopener">Program dashboard ↗</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="phone-shell">
+        <div class="phone-notch"><div class="phone-notch-inner"></div></div>
+        <div class="wa-shell">
+          <div class="wa-av">💉</div>
+          <div class="wa-who"><b>HealthBI Coach ✔</b><span>online</span></div>
+        </div>
+        <div class="wa-chat">
+          <div class="wa-sys">🔒 Messages are end-to-end encrypted</div>
+          <div class="wa-bub">Habari Amina 👋 Tomorrow is the <b>HPV outreach day</b> at Nyalenda Primary.</div>
+          <div class="wa-bub">Shall we do a 7-minute refresher before your visits? 👇</div>
+          <div class="wa-opts">
+            <div class="wa-opt"><span class="n">1.</span> The HPV consent conversation</div>
+            <div class="wa-opt"><span class="n">2.</span> Cold-chain on outreach day</div>
+            <div class="wa-opt"><span class="n">3.</span> Side-effect counselling</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="what-bar">
+    <div class="what-cell">
+      <div class="what-label">The workforce shock</div>
+      <div class="what-num">60–74k</div>
+      <div class="what-desc">Excess HIV deaths modelled across seven sub-Saharan countries from a 90-day PEPFAR funding freeze.<sup>1</sup> The community workforce is being cut, nationalised into integrated systems, and pushed into harder clinical tasks — all at once.</div>
+    </div>
+    <div class="what-cell">
+      <div class="what-label">The binding constraint</div>
+      <div class="what-num">Training</div>
+      <div class="what-desc">Task-shifting lets lay workers match clinician outcomes — but only under structured training and supervision.<sup>7,9–12</sup> Remove that scaffolding and the same delivery model becomes a vector for harm. The determinant is the training behind the worker.</div>
+    </div>
+    <div class="what-cell">
+      <div class="what-label">The criterion that matters</div>
+      <div class="what-num">Fidelity</div>
+      <div class="what-desc">Execution quality — protocol fidelity at the point of patient contact — is what programs most need to protect. It is also the one thing conventional dashboards, built on activity counts, do not see.</div>
+    </div>
+  </div>
+
+  <!-- Argument stated plainly -->
+  <div class="argument">
+    <div class="argument-label">The argument, stated plainly</div>
+    <div class="argument-text">In a decentralised, nationalised, resource-constrained system the community worker is often the patient's <em>only</em> source of medical information. That makes accurate, supervised information flow a <b>patient-safety intervention</b>, not an administrative cost. The missing piece is not more training. It is the intelligence layer that tells the system <b>what training works, for whom, and whether fidelity is holding.</b></div>
+  </div>
+
+  <!-- Measurement gap funnel -->
+  <div class="context-sec">
+    <div class="sec-title" style="font-family:var(--serif);font-size:20px;margin-bottom:6px">What conventional measurement sees — and misses</div>
+    <div style="font-size:13px;color:var(--ink2)"><em>Health systems track the cheapest observable and treat it as a proxy for what determines outcomes. HealthBI measures the step that protects patients.</em></div>
+    <div class="funnel-visual">
+      <div class="funnel-step">
+        <div class="funnel-step-tag" style="color:var(--green)">Step 1 — Trained</div>
+        <div class="funnel-step-title">Training completion & post-test</div>
+        <div class="funnel-step-body">The cheapest observable. Captures attendance and recall — and almost nothing about what the worker will do in a real consultation.</div>
+        <div class="funnel-risk">Risk: a high post-test can hide low field fidelity</div>
+      </div>
+      <div class="funnel-step">
+        <div class="funnel-step-tag" style="color:var(--amber)">Step 2 — Deployed</div>
+        <div class="funnel-step-title">Activity counts</div>
+        <div class="funnel-step-body">Clients seen, doses given, visits logged. The outcome programs track most naturally — and the most exposed to gaming and to confounding by catchment density.</div>
+        <div class="funnel-risk">Risk: a poor stand-in for whether the work was done well</div>
+      </div>
+      <div class="funnel-step">
+        <div class="funnel-step-tag" style="color:var(--orange)">Step 3 — Field fidelity</div>
+        <div class="funnel-step-title">Execution quality</div>
+        <div class="funnel-step-body">Correct dosing guidance, complete consent conversations, correct cold-chain handling. Where patient safety actually lives — and where conventional dashboards go dark.</div>
+        <div class="funnel-solve" style="margin-top:4px">✓ HealthBI measures this — and routes supervision to it</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ══════════════ HEALTH WORKER ══════════════ -->
+<div class="view" id="view-worker">
+  <div class="sec-head">
+    <div>
+      <div class="sec-title">Health-Worker Flow</div>
+      <div style="font-size:13px;color:var(--ink2);margin-top:4px">A WhatsApp refresher before outreach → scenario practice → a consent-fidelity check → the practice signal</div>
+    </div>
+    <div class="sec-hint">4 screens · click through to explore</div>
+  </div>
+
+  <!-- W1: Session trigger -->
+  <div class="demo-frame" id="w-step-1">
+    <div class="demo-annotation">
+      <div class="step-trail">
+        <div class="step-node active" onclick="wStep(1)">Session trigger</div>
+        <div class="step-node" onclick="wStep(2)">Scenario + remediation</div>
+        <div class="step-node" onclick="wStep(3)">Consent-fidelity check</div>
+        <div class="step-node" onclick="wStep(4)">Practice signal</div>
+      </div>
+      <div class="anno-step-label">Screen 01 of 04</div>
+      <div class="anno-title">Meet the worker in the tool they already use</div>
+      <div class="anno-body">No app to install, no login. A weekly nudge — or tomorrow's outreach day — opens a 7-minute refresher inside WhatsApp, where community health workers already spend their day. The session is short, scenario-based, and tied to the work that's actually coming up.</div>
+      <div class="insight-block">
+        <div class="insight-label">Behavioural Insight — Reduce Friction to Zero</div>
+        <div class="insight-text">Adoption collapses at the install step. Delivering practice through WhatsApp removes the single biggest barrier, works on the cheapest handset, and is data-light enough for rural coverage. Practice happens where the worker already is.</div>
+      </div>
+      <div class="tactic-block">
+        <div class="tactic-label">Design Tactic</div>
+        <div class="tactic-text">Sessions are triggered by real events — a new TB case assigned, an outreach day tomorrow — so the refresher lands in the window where it will be used within hours, not as abstract training.</div>
+      </div>
+      <div class="anno-nav">
+        <button class="btn-primary" onclick="wStep(2)">Next: Scenario + remediation →</button>
+      </div>
+    </div>
+    <div class="demo-screen-wrap">
+      <div class="phone">
+        <div class="phone-bar"><span class="phone-time">9:41</span><span class="phone-icons">▲ ◈ ⬛</span></div>
+        <div class="phone-content">
+          <div class="wa-head"><div class="av">💉</div><div><b>HealthBI Coach <span class="vf">✔ business</span></b><span class="on">online</span></div></div>
+          <div class="wa-body">
+            <div class="wa-sysline" style="background:#fff4c8;color:#54616b">🔒 Messages are end-to-end encrypted</div>
+            <div class="wb">Habari Amina 👋 Tomorrow is the <b>HPV outreach day</b> at Nyalenda Primary.</div>
+            <div class="wb">Shall we do a 7-minute refresher before your visits? Choose below 👇</div>
+            <div class="wa-tray">
+              <div class="tl">Choose a module</div>
+              <div class="wa-choice"><span class="n">1.</span><span>The HPV consent conversation<small>~7 min</small></span></div>
+              <div class="wa-choice"><span class="n">2.</span><span>Cold-chain on outreach day<small>Coming soon</small></span></div>
+              <div class="wa-choice"><span class="n">3.</span><span>Side-effect counselling<small>Coming soon</small></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- W2: Scenario + remediation -->
+  <div class="demo-frame" id="w-step-2" style="display:none">
+    <div class="demo-annotation">
+      <div class="step-trail">
+        <div class="step-node" onclick="wStep(1)">Session trigger</div>
+        <div class="step-node active" onclick="wStep(2)">Scenario + remediation</div>
+        <div class="step-node" onclick="wStep(3)">Consent-fidelity check</div>
+        <div class="step-node" onclick="wStep(4)">Practice signal</div>
+      </div>
+      <div class="anno-step-label">Screen 02 of 04</div>
+      <div class="anno-title">Remediation that teaches — and escalates to a human</div>
+      <div class="anno-body">A wrong answer is never just marked wrong. A first miss gets a short explanation and a retry; a second adds the matching illustration and a short audio; a third bundles the points into a refresher video and flags the topic for the supervisor's next cluster meeting, then reveals the answer.</div>
+      <div class="insight-block">
+        <div class="insight-label">Behavioural Insight — Scenarios Reveal Judgment</div>
+        <div class="insight-text">Recall questions test memory; scenario questions test what a worker will do under realistic field pressure. The caregiver who says "she's only 11 — why now?" is the real test, and it is the judgment, not the fact, that the module builds.</div>
+      </div>
+      <div class="tactic-block">
+        <div class="tactic-label">Design Tactic — Tiered Loop</div>
+        <div class="tactic-text">Three tiers of remediation escalate support, not punishment. Persistent gaps surface to the supervisor as a coaching need — the worker is helped, never penalised, and the gap is closed before it reaches a patient.</div>
+      </div>
+      <div class="anno-nav">
+        <button class="btn-secondary" onclick="wStep(1)">← Back</button>
+        <button class="btn-primary" onclick="wStep(3)">Next: Consent-fidelity check →</button>
+      </div>
+    </div>
+    <div class="demo-screen-wrap">
+      <div class="phone">
+        <div class="phone-bar"><span class="phone-time">9:41</span><span class="phone-icons">▲ ◈ ⬛</span></div>
+        <div class="phone-content">
+          <div class="wa-head"><div class="av">💉</div><div><b>HealthBI Coach <span class="vf">✔ business</span></b><span class="on">online</span></div></div>
+          <div class="wa-body">
+            <div class="wb">🗣 A caregiver tells you: <b>"My daughter is only 11. Why does she need this now?"</b></div>
+            <div class="wb out">Say it's required for the school programme</div>
+            <div class="wb wrong">❌ <b>That's not the best response.</b><span class="en">Pressure and postponing both fail her.</span></div>
+            <div class="wb">The honest answer is the strong one: the vaccine works best at <b>9–14, before exposure</b> — and what it prevents is <b>cervical cancer</b>, years later. 🎗</div>
+            <div class="wa-tray">
+              <div class="tl">Try again</div>
+              <div class="wa-choice"><span class="n">↩</span><span>Back to the question</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- W3: Consent-fidelity check -->
+  <div class="demo-frame" id="w-step-3" style="display:none">
+    <div class="demo-annotation">
+      <div class="step-trail">
+        <div class="step-node" onclick="wStep(1)">Session trigger</div>
+        <div class="step-node" onclick="wStep(2)">Scenario + remediation</div>
+        <div class="step-node active" onclick="wStep(3)">Consent-fidelity check</div>
+        <div class="step-node" onclick="wStep(4)">Practice signal</div>
+      </div>
+      <div class="anno-step-label">Screen 03 of 04</div>
+      <div class="anno-title">The refresher is also a measurement instrument</div>
+      <div class="anno-body">The closing scenario tests the behavior that most often fails in the field: a caregiver waves a hand — "fine, just do it" — but hasn't had her question answered. The right move is to pause, answer it, confirm understanding, then record consent. The worker's response is scored for consent-fidelity.</div>
+      <div class="insight-block">
+        <div class="insight-label">Behavioural Insight — Capture at the Point of Practice</div>
+        <div class="insight-text">Execution quality is invisible to post-tests and activity counts. By embedding the criterion inside the practice the worker already does, HealthBI captures a fidelity signal without adding a separate assessment or a supervisor in the room.</div>
+      </div>
+      <div class="tactic-block">
+        <div class="tactic-label">Design Tactic — One Behavior at a Time</div>
+        <div class="tactic-text">Each check isolates a single protocol-critical behavior (here, "confirm understanding before recording consent") so a drift can be located precisely — not lost inside a composite "training score".</div>
+      </div>
+      <div class="anno-nav">
+        <button class="btn-secondary" onclick="wStep(2)">← Back</button>
+        <button class="btn-primary" onclick="wStep(4)">Next: Practice signal →</button>
+      </div>
+    </div>
+    <div class="demo-screen-wrap">
+      <div class="phone">
+        <div class="phone-bar"><span class="phone-time">9:41</span><span class="phone-icons">▲ ◈ ⬛</span></div>
+        <div class="phone-content">
+          <div class="wa-head"><div class="av">💉</div><div><b>HealthBI Coach <span class="vf">✔ business</span></b><span class="on">online</span></div></div>
+          <div class="wa-body">
+            <div class="wb">🗣 A caregiver waves her hand: <b>"Fine, fine — just do it."</b> But she looks unsure, and you haven't answered her question about side-effects.</div>
+            <div class="wb"><b>What do you do?</b></div>
+            <div class="wa-tray">
+              <div class="tl">Choose your answer</div>
+              <div class="wa-choice"><span class="n">1.</span><span>Record consent and vaccinate — she said yes</span></div>
+              <div class="wa-choice"><span class="n">2.</span><span>Pause — answer her question, confirm she understands, then record<small>Understanding first</small></span></div>
+              <div class="wa-choice"><span class="n">3.</span><span>Ask the head teacher to reassure her</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- W4: Practice signal -->
+  <div class="demo-frame" id="w-step-4" style="display:none">
+    <div class="demo-annotation">
+      <div class="step-trail">
+        <div class="step-node" onclick="wStep(1)">Session trigger</div>
+        <div class="step-node" onclick="wStep(2)">Scenario + remediation</div>
+        <div class="step-node" onclick="wStep(3)">Consent-fidelity check</div>
+        <div class="step-node active" onclick="wStep(4)">Practice signal</div>
+      </div>
+      <div class="anno-step-label">Screen 04 of 04</div>
+      <div class="anno-title">What the worker sees, and what the supervisor sees</div>
+      <div class="anno-body">The session closes with a score and a badge for the worker. Behind it, the practice joins the worker's execution-quality profile. The supervisor sees "consent practice complete — on protocol", along with drift and coaching needs — never a raw score, and never anything tied to pay.</div>
+      <div class="insight-block">
+        <div class="insight-label">Behavioural Insight — The Signal Is a By-Product</div>
+        <div class="insight-text">The most useful measurement data is generated by work the worker wanted to do anyway. The refresher motivates with a score and a badge; the fidelity signal it produces is what the program needs — collected, not requested.</div>
+      </div>
+      <div class="gov-block">
+        <div class="gov-label">Governance — non-negotiable</div>
+        <div class="gov-text">The score <b>informs; it never decides</b>. Fidelity signals are walled off from compensation and termination, audited against sanctioned uses, and consequential decisions stay human-reviewed. A system that fails this loses field legitimacy — and the data the analytics depend on.</div>
+      </div>
+      <div class="anno-nav">
+        <button class="btn-secondary" onclick="wStep(1)">↺ View flow again</button>
+        <button class="btn-primary" onclick="showView('program', document.querySelectorAll('.nav-pill')[2])">See what the program sees →</button>
+      </div>
+    </div>
+    <div class="demo-screen-wrap">
+      <div class="phone">
+        <div class="phone-bar"><span class="phone-time">9:41</span><span class="phone-icons">▲ ◈ ⬛</span></div>
+        <div class="phone-content">
+          <div class="wa-head"><div class="av">💉</div><div><b>HealthBI Coach <span class="vf">✔ business</span></b><span class="on">online</span></div></div>
+          <div class="wa-body">
+            <div class="wb reward">🎉 <b>Module complete!</b> You got 2/2 correct — ⭐⭐ earned, plus the <b>"HPV Consent"</b> badge 🏅</div>
+            <div class="wb">You're ready for Nyalenda Primary tomorrow 💪</div>
+            <div class="wa-sysline">📊 Practice signal recorded — joins Amina's execution-quality profile</div>
+            <div class="wb sig">Your refresher score is yours. What your supervisor sees: <b>"consent practice complete — on protocol."</b><span class="en">Drift and coaching needs are flagged; raw scores are never tied to pay.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PROGRAM ══════════════ -->
+<div class="view" id="view-program">
+  <div class="sec-head">
+    <div>
+      <div class="sec-title">Program Flow</div>
+      <div style="font-size:13px;color:var(--ink2);margin-top:4px">Read the workforce → rank by fidelity → open a drifting worker → test the training materials</div>
+    </div>
+    <div class="sec-hint">4 screens · click through to explore</div>
+  </div>
+
+  <!-- P1: Overview -->
+  <div class="demo-frame" id="p-step-1">
+    <div class="demo-annotation">
+      <div class="step-trail">
+        <div class="step-node active" onclick="pStep(1)">Overview</div>
+        <div class="step-node" onclick="pStep(2)">Workforce</div>
+        <div class="step-node" onclick="pStep(3)">Worker profile</div>
+        <div class="step-node" onclick="pStep(4)">Materials A/B</div>
+      </div>
+      <div class="anno-step-label">Screen 01 of 04</div>
+      <div class="anno-title">Predict fidelity early — by week six, not end-of-cycle</div>
+      <div class="anno-body">Every practice session and field record updates each worker's execution-quality profile. Roughly six weeks of field activity out-predicts profile and training data combined. Management becomes sequential updating: which worker needs supervision, which needs coaching, which needs reassignment.</div>
+      <div class="insight-block">
+        <div class="insight-label">Behavioural Insight — Different Variables, Not More</div>
+        <div class="insight-text">Prediction improves by adding variables of different kinds, not more of the same. Onboarding and personality signals contribute modest validity and should lose weight as behavioural evidence accumulates. Field behavior dominates — and becomes informative fast.</div>
+      </div>
+      <div class="tactic-block">
+        <div class="tactic-label">Design Tactic — Redistribute, Don't Expand</div>
+        <div class="tactic-text">The dashboard routes scarce supervision to the at-risk-but-fixable. In comparable cohorts, targeted support to this group improved retention by 10–15 percentage points at no added program cost — a redistribution of supervisory attention, not an expansion of it.</div>
+      </div>
+      <div class="anno-nav">
+        <button class="btn-primary" onclick="pStep(2)">Next: Workforce →</button>
+      </div>
+    </div>
+    <div class="demo-screen-wrap">
+      <div class="phone">
+        <div class="phone-bar"><span class="phone-time">9:41</span><span class="phone-icons">▲ ◈ ⬛</span></div>
+        <div class="phone-content">
+          <div class="db-head">
+            <div class="db-logo">HEALTHBI</div>
+            <div class="db-title">Overview</div>
+            <div class="db-sub">HPV Vaccination Drive · Western Region · week 7</div>
+          </div>
+          <div class="db-body">
+            <div class="kpi-grid">
+              <div class="kpi-mini"><div class="kv">312</div><div class="kl">CHWs trained for the cohort</div></div>
+              <div class="kpi-mini"><div class="kv">268</div><div class="kl">activated — counselling in the field</div></div>
+              <div class="kpi-mini"><div class="kv">84</div><div class="kl">median consent-fidelity, week 6</div></div>
+              <div class="kpi-mini warn"><div class="kv">19</div><div class="kl">at-risk-but-fixable · supervision routed</div></div>
+            </div>
+            <div class="fnl">
+              <div class="fs"><div class="fv">312</div><div class="fl">trained</div></div>
+              <div class="ar">›</div>
+              <div class="fs"><div class="fv">268</div><div class="fl">activated</div></div>
+              <div class="ar">›</div>
+              <div class="fs"><div class="fv">31</div><div class="fl">drifting</div></div>
+              <div class="ar">›</div>
+              <div class="fs hot"><div class="fv">19</div><div class="fl">fixable</div></div>
+            </div>
+            <div class="db-note">We measured <b>268 active workers</b> and routed supervision to <b>19</b> — attention redistributed, not expanded.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- P2: Workforce -->
+  <div class="demo-frame" id="p-step-2" style="display:none">
+    <div class="demo-annotation">
+      <div class="step-trail">
+        <div class="step-node" onclick="pStep(1)">Overview</div>
+        <div class="step-node active" onclick="pStep(2)">Workforce</div>
+        <div class="step-node" onclick="pStep(3)">Worker profile</div>
+        <div class="step-node" onclick="pStep(4)">Materials A/B</div>
+      </div>
+      <div class="anno-step-label">Screen 02 of 04</div>
+      <div class="anno-title">"Good health worker" is four criteria, not one</div>
+      <div class="anno-body">Activation, execution quality, service performance and persistence correlate weakly and have distinct predictor structures. Ranking by field fidelity surfaces a fact a knowledge metric hides: the worker with the highest post-test score can have the lowest fidelity.</div>
+      <div class="insight-block">
+        <div class="insight-label">Behavioural Insight — The Cheapest Observable Is the Wrong One</div>
+        <div class="insight-text">Post-test knowledge barely separates these workers (84–95). Field fidelity does (68–91). A dashboard built on the test would rank Mary Atieno top of the cohort; the one built on fidelity flags her for coaching.</div>
+      </div>
+      <div class="tactic-block">
+        <div class="tactic-label">Design Tactic</div>
+        <div class="tactic-text">Status is a plain label — On protocol / Drifting / At-risk-but-fixable — not a raw league table. The fidelity number guides supervision; the label keeps the list management-ready and humane.</div>
+      </div>
+      <div class="anno-nav">
+        <button class="btn-secondary" onclick="pStep(1)">← Back</button>
+        <button class="btn-primary" onclick="pStep(3)">Next: Worker profile →</button>
+      </div>
+    </div>
+    <div class="demo-screen-wrap">
+      <div class="phone">
+        <div class="phone-bar"><span class="phone-time">9:41</span><span class="phone-icons">▲ ◈ ⬛</span></div>
+        <div class="phone-content">
+          <div class="db-head">
+            <div class="db-logo">HEALTHBI</div>
+            <div class="db-title">Workforce</div>
+            <div class="db-sub">HPV cohort B · ranked by consent-fidelity</div>
+          </div>
+          <div class="db-body">
+            <div class="wkrow"><div class="av">JA</div><div class="nm"><b>Janet Akinyi</b><span>Kondele · wk 12 · test 84</span></div><div class="fid">91</div><div class="wst ok">ON PROTOCOL</div></div>
+            <div class="wkrow"><div class="av">AO</div><div class="nm"><b>Amina Odhiambo</b><span>Nyalenda · wk 6 · test 90</span></div><div class="fid">88</div><div class="wst ok">ON PROTOCOL</div></div>
+            <div class="wkrow"><div class="av">BW</div><div class="nm"><b>Brian Wekesa</b><span>Kisumu West · wk 9 · test 92</span></div><div class="fid mid">74</div><div class="wst drift">DRIFTING</div></div>
+            <div class="wkrow"><div class="av">MA</div><div class="nm"><b>Mary Atieno</b><span>Kisumu East · wk 7 · test 95</span></div><div class="fid bad">68</div><div class="wst risk">FIXABLE</div></div>
+            <div class="db-note">Highest post-test (<b>95</b>) → lowest field fidelity (<b>68</b>). The test sees nothing wrong.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- P3: Worker profile -->
+  <div class="demo-frame" id="p-step-3" style="display:none">
+    <div class="demo-annotation">
+      <div class="step-trail">
+        <div class="step-node" onclick="pStep(1)">Overview</div>
+        <div class="step-node" onclick="pStep(2)">Workforce</div>
+        <div class="step-node active" onclick="pStep(3)">Worker profile</div>
+        <div class="step-node" onclick="pStep(4)">Materials A/B</div>
+      </div>
+      <div class="anno-step-label">Screen 03 of 04</div>
+      <div class="anno-title">Catch the drift at week seven — not in the outcome data</div>
+      <div class="anno-body">Mary Atieno's consent-completeness fell from 91 to 68 over three weeks. The drop is specific: step 5 — confirm understanding before recording consent. Sessions are being closed on a verbal "yes". Her post-tests still score 95%. The response is a targeted micro-coaching module and a supervisor ride-along, not a generic re-training.</div>
+      <div class="insight-block">
+        <div class="insight-label">Behavioural Insight — Locate the Behavior, Not the Score</div>
+        <div class="insight-text">A composite "training score" can't be coached. A specific drifting behavior can. Naming the exact step lets a supervisor intervene precisely — before a season's worth of families is affected, rather than discovering it, if at all, in end-of-cycle outcome data.</div>
+      </div>
+      <div class="gov-block">
+        <div class="gov-label">Governance</div>
+        <div class="gov-text">The fidelity signal routes a coaching response — it never feeds compensation or termination. Client-level data is governed under the strictest applicable standard and never linked to worker scoring in re-identifiable form.</div>
+      </div>
+      <div class="anno-nav">
+        <button class="btn-secondary" onclick="pStep(2)">← Back</button>
+        <button class="btn-primary" onclick="pStep(4)">Next: Materials A/B →</button>
+      </div>
+    </div>
+    <div class="demo-screen-wrap">
+      <div class="phone">
+        <div class="phone-bar"><span class="phone-time">9:41</span><span class="phone-icons">▲ ◈ ⬛</span></div>
+        <div class="phone-content">
+          <div class="db-head">
+            <div class="db-logo">HEALTHBI</div>
+            <div class="db-title">Mary Atieno</div>
+            <div class="db-sub">Kisumu East · wk 7 · <span style="color:#a8492f;font-weight:700">AT-RISK · FIXABLE</span></div>
+          </div>
+          <div class="db-body">
+            <div style="font-size:10px;color:#888;margin-bottom:2px">Consent-completeness, by week</div>
+            <div class="spark">
+              <div class="bc"><div class="b" style="height:91%"></div><div class="bl">wk4 · 91</div></div>
+              <div class="bc"><div class="b" style="height:82%"></div><div class="bl">wk5 · 82</div></div>
+              <div class="bc"><div class="b dn" style="height:68%"></div><div class="bl">wk6 · 68</div></div>
+            </div>
+            <div class="db-note" style="margin-top:0">Drop is specific: <b style="color:var(--orange)">step 5 — confirm understanding before recording consent.</b> Post-tests still 95%.</div>
+            <div style="font-size:10px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.4px;margin:12px 0 6px">Routed response</div>
+            <div class="wkrow" style="padding:6px 0"><div class="nm"><b style="font-size:10.5px">🎯 Micro-coaching — consent step 5</b></div><div class="wst ok">SENT</div></div>
+            <div class="wkrow" style="padding:6px 0"><div class="nm"><b style="font-size:10.5px">🤝 Supervisor ride-along, Thu</b></div><div class="wst drift">SCHEDULED</div></div>
+            <div class="wkrow" style="padding:6px 0;border-bottom:none"><div class="nm"><b style="font-size:10.5px">📏 Re-measure at week 9</b></div><div class="wst drift">PENDING</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- P4: Materials A/B -->
+  <div class="demo-frame" id="p-step-4" style="display:none">
+    <div class="demo-annotation">
+      <div class="step-trail">
+        <div class="step-node" onclick="pStep(1)">Overview</div>
+        <div class="step-node" onclick="pStep(2)">Workforce</div>
+        <div class="step-node" onclick="pStep(3)">Worker profile</div>
+        <div class="step-node active" onclick="pStep(4)">Materials A/B</div>
+      </div>
+      <div class="anno-step-label">Screen 04 of 04</div>
+      <div class="anno-title">Test the training graveyard against the criterion that matters</div>
+      <div class="anno-body">A program's archive of shelved training materials is a partially-randomized, multi-context corpus whose comparative effectiveness has never been estimated. Judged on post-test, the old flipchart and the WhatsApp modules tie. Judged on field consent-fidelity, the modules win decisively — and series completion follows.</div>
+      <div class="insight-block">
+        <div class="insight-label">Behavioural Insight — The Criterion Is the Decision</div>
+        <div class="insight-text">"Which HPV material is most effective?" is underspecified in the same way "who is a good worker?" is. Against knowledge gain the question can't be answered; against field fidelity it can. Choosing the criterion is choosing the answer.</div>
+      </div>
+      <div class="tactic-block">
+        <div class="tactic-label">Design Tactic — Adaptive Allocation</div>
+        <div class="tactic-text">Allocation is a multi-armed bandit: new cohorts are weighted toward the leading material (here 78/22), so no pure control arm is wasted and the comparison runs inside routine rollout, attributed through DHIS2-class systems.</div>
+      </div>
+      <div class="anno-nav">
+        <button class="btn-secondary" onclick="pStep(3)">← Back</button>
+        <button class="btn-primary" onclick="showView('why', document.querySelectorAll('.nav-pill')[3])">Why it works →</button>
+      </div>
+    </div>
+    <div class="demo-screen-wrap">
+      <div class="phone">
+        <div class="phone-bar"><span class="phone-time">9:41</span><span class="phone-icons">▲ ◈ ⬛</span></div>
+        <div class="phone-content">
+          <div class="db-head">
+            <div class="db-logo">HEALTHBI</div>
+            <div class="db-title">Materials A/B</div>
+            <div class="db-sub">Shelved materials, compared on field fidelity</div>
+          </div>
+          <div class="db-body">
+            <table class="mtbl">
+              <thead><tr><th>Criterion</th><th>A · flipchart</th><th>B · WhatsApp</th></tr></thead>
+              <tbody>
+                <tr><td>Post-test (day 1)</td><td class="n">88</td><td class="n">86</td></tr>
+                <tr class="crit"><td><b>Field fidelity (wk 6)</b></td><td class="n">71</td><td class="n w">83</td></tr>
+                <tr><td>Series completion</td><td class="n">64%</td><td class="n w">77%</td></tr>
+              </tbody>
+            </table>
+            <div class="db-note">On post-test, A and B <b style="color:#888">tie</b>. On field fidelity, B wins by 12. New cohorts now weighted <b>78 / 22 → B</b> (bandit allocation).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════ WHY IT WORKS ══════════════ -->
+<div class="view" id="view-why">
+  <div class="sec-head">
+    <div>
+      <div class="sec-title">Why It Works — The Behavioral Decision Infrastructure</div>
+      <div style="font-size:13px;color:var(--ink2);margin-top:4px">The logic beneath the product · Nate Ventures · Burgeon Strategy · for discussion with global-health funders</div>
+    </div>
+  </div>
+
+  <!-- 3 key behaviors -->
+  <div class="behaviors-grid">
+    <div class="behavior-col">
+      <div class="behavior-num">01</div>
+      <div class="behavior-title">Practice & activation</div>
+      <div class="behavior-quote">"A community health worker completes a short, scenario-based refresher in the tool they already use — and the session generates the first behavioural signal."</div>
+      <div class="behavior-label">Why this is foundational</div>
+      <div class="behavior-desc">Without low-friction practice, workers don't show up and no signal is generated. Activation — whether a trained worker meaningfully enters the role — is unknown after mass redeployment. The refresher both builds skill and reveals it.</div>
+    </div>
+    <div class="behavior-col">
+      <div class="behavior-num">02</div>
+      <div class="behavior-title">Execution-quality measurement</div>
+      <div class="behavior-quote">"Fidelity to required behaviors is scored at the point of practice and against the field record — correct dosing, complete consent, correct cold-chain."</div>
+      <div class="behavior-label">Why this is the patient-safety moment</div>
+      <div class="behavior-desc">This is the criterion conventional dashboards never see. It is where the TB-dosing and consent-completeness risks live, and what broadened scope most threatens. Measuring it is the core of what HealthBI exists to do.</div>
+    </div>
+    <div class="behavior-col">
+      <div class="behavior-num">03</div>
+      <div class="behavior-title">Differentiated supervision</div>
+      <div class="behavior-quote">"At week six, the at-risk-but-fixable worker is flagged and routed a defined coaching response — before the error reaches a season of patients."</div>
+      <div class="behavior-label">Why this is the learning behaviour</div>
+      <div class="behavior-desc">The decisive shift is from selection to differentiated management. Routing scarce supervision to the workers it will help most is where measured fidelity becomes a retained, protected workforce — the scarce resource after displacement.</div>
+    </div>
+  </div>
+
+  <!-- 6 principles -->
+  <div class="sec-head" style="border-top:1px solid var(--rule)">
+    <div class="sec-title">Six Principles</div>
+    <div class="sec-hint">How the intelligence layer is built to change the criteria that matter</div>
+  </div>
+  <div class="principles-grid">
+    <div class="principle-cell">
+      <div class="principle-num">01</div>
+      <div class="principle-title">Specify the criterion</div>
+      <div class="principle-body">"Good worker" and "good material" each conflate four weakly-correlated criteria. The one that matters in a cut, nationalised system is field fidelity — not the post-test footprint. Naming it is the first move.</div>
+    </div>
+    <div class="principle-cell">
+      <div class="principle-num">02</div>
+      <div class="principle-title">Update sequentially</div>
+      <div class="principle-body">Recruitment-stage signals carry modest weight and should lose it as behavioural evidence accumulates. By week six, field behavior out-predicts profile and training combined. Management is Bayesian updating, not a fixed hiring judgment.</div>
+    </div>
+    <div class="principle-cell">
+      <div class="principle-num">03</div>
+      <div class="principle-title">Route supervision, don't expand it</div>
+      <div class="principle-body">The system redistributes scarce supervisory attention to the at-risk-but-fixable. Targeted support to this group has improved retention 10–15 points at no added cost — the same supervisors, pointed where they protect patients.</div>
+    </div>
+    <div class="principle-cell">
+      <div class="principle-num">04</div>
+      <div class="principle-title">Test materials against fidelity</div>
+      <div class="principle-body">The shelved training corpus is compared on field behavior, not post-test, using adaptive allocation with no wasted control arms — attributing downstream behavioral and client outcomes back to the material through routine systems.</div>
+    </div>
+    <div class="principle-cell">
+      <div class="principle-num">05</div>
+      <div class="principle-title">Data architecture over model choice</div>
+      <div class="principle-body">The binding constraint is linking a worker across the lifecycle and pooling across deployers under governance — not the model. Most gains come from unexotic methods; ML earns its place only when the data is genuinely rich.</div>
+    </div>
+    <div class="principle-cell">
+      <div class="principle-num">06</div>
+      <div class="principle-title">Governance as an operational requirement</div>
+      <div class="principle-body">The score informs but never makes consequential decisions; predictive scores are walled off from compensation and termination and audited. Systems that fail this lose field legitimacy — degrading the very data the analytics depend on.</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">HealthBI — by Nate</div>
+  <div class="footer-meta">Nate Ventures · Burgeon Strategy · Behavioral Decision Infrastructure for Health Systems · for discussion</div>
+  <div class="footer-demo">Demo · Simulated Data</div>
+</footer>
+
+
+<script>
+function showView(id, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-pill').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function wStep(n) {
+  [1,2,3,4].forEach(i => { const el = document.getElementById('w-step-' + i); if (el) el.style.display = (i === n) ? 'grid' : 'none'; });
+  document.querySelectorAll('#view-worker .step-trail').forEach(trail => {
+    trail.querySelectorAll('.step-node').forEach((node, idx) => node.classList.toggle('active', idx + 1 === n));
+  });
+}
+function pStep(n) {
+  [1,2,3,4].forEach(i => { const el = document.getElementById('p-step-' + i); if (el) el.style.display = (i === n) ? 'grid' : 'none'; });
+  document.querySelectorAll('#view-program .step-trail').forEach(trail => {
+    trail.querySelectorAll('.step-node').forEach((node, idx) => node.classList.toggle('active', idx + 1 === n));
+  });
+}
+</script>
+
+</body>
+</html>
